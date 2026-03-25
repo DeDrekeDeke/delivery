@@ -13,6 +13,9 @@ import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * Core business logic service for calculating delivery fees.
+ */
 @RequiredArgsConstructor
 @Service
 @Slf4j
@@ -27,7 +30,7 @@ public class DeliveryFeeService {
 
     private static final Map<String, Double> BASE_FEES = Map.of(
             "tallinn:car",    4.0,
-            "tallinn:scooter", 3.5,
+            "tallinn:scooter",3.5,
             "tallinn:bike",   3.0,
             "tartu:car",      3.5,
             "tartu:scooter",  3.0,
@@ -38,6 +41,14 @@ public class DeliveryFeeService {
     );
 
 
+    /**
+     * Calculates the total delivery fee for the given request.
+     *
+     * @param request contains city, vehicle type, and an optional dateTime
+     * @return a DeliveryFeeResponse with the total fee and per-component breakdown
+     * @throws IllegalArgumentException if the city or vehicle type is unrecognised or no weather data is available
+     * @throws ForbiddenVehicleException if current weather conditions prohibit the requested vehicle type
+     */
     public DeliveryFeeResponse calculateFee(DeliveryFeeRequest request) {
         String city = request.city().toLowerCase();
         String vehicle = request.vehicleType().toLowerCase();
@@ -68,6 +79,15 @@ public class DeliveryFeeService {
         );
     }
 
+    /**
+     * Retrieves the appropriate weather observation for the given station.
+     * If dateTime is provided, returns the most recent observation at or before
+     * that time; otherwise returns the latest available observation.
+     *
+     * @param stationName
+     * @param dateTime optional upper-bound timestamp
+     * @return an Optional containing the matching observation, or empty
+     */
     private Optional<WeatherObservation> findObservation(
             String stationName, LocalDateTime dateTime) {
         if (dateTime != null) {
@@ -80,6 +100,13 @@ public class DeliveryFeeService {
                 .findTopByStationNameOrderByTimestampDesc(stationName);
     }
 
+    /**
+     * Calculates the Air Temperature Extra Fee (ATEF).
+     * Only applies to scooter and bike vehicles.
+     * @param temp
+     * @param vehicle
+     * @return the extra fee amount in euros
+     */
     private double calculateAirTempFee(Double temp, String vehicle) {
         if (temp == null) return 0.0;
         if (!vehicle.equals("scooter") && !vehicle.equals("bike")) return 0.0;
@@ -89,6 +116,14 @@ public class DeliveryFeeService {
         return 0.0;
     }
 
+    /**
+     * Calculates the Wind Speed Extra Fee (WSEF).
+     * Only applies to bike vehicles.
+     * @param wind
+     * @param vehicle
+     * @return the extra fee amount in euros
+     * @throws ForbiddenVehicleException if wind speed exceeds 20 m/s and vehicle is bike
+     */
     private double calculateWindSpeedFee(Double wind, String vehicle) {
         if (wind == null) return 0.0;
         if (!vehicle.equals("bike")) return 0.0;
@@ -102,6 +137,14 @@ public class DeliveryFeeService {
         return 0.0;
     }
 
+    /**
+     * Calculates the Weather Phenomenon Extra Fee (WPEF).
+     * Only applies to scooter and bike vehicles.
+     * @param phenomenon weather phenomenon description or null
+     * @param vehicle
+     * @return the extra fee amount in euros
+     * @throws ForbiddenVehicleException if the phenomenon is glaze, hail, or thunder
+     */
     private double calculatePhenomenonFee(String phenomenon, String vehicle) {
         if (phenomenon == null || phenomenon.isBlank()) return 0.0;
         if (!vehicle.equals("scooter") && !vehicle.equals("bike")) return 0.0;

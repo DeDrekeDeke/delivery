@@ -6,6 +6,10 @@ import org.springframework.web.client.RestTemplate;
 
 @Configuration
 public class AppConfig {
+    /**
+     * Creates RestTemplate bean for making HTTP requests
+     * @return default RestTemplate instance
+     */
     @Bean
     public RestTemplate restTemplate() {
         return new RestTemplate();

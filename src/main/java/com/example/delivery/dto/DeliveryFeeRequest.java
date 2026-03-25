@@ -3,6 +3,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
 
+/**
+ * Request DTO carrying the input parameters for a delivery fee calculation.
+ * Passed from the controller to the service layer.
+ */
 @Schema(description = "Parameters for calculating the delivery fee")
 public record DeliveryFeeRequest (
     @Schema(

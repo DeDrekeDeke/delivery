@@ -18,6 +18,10 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDateTime;
 import java.util.Map;
 
+/**
+ * REST controller for the delivery fee calculation endpoint.
+ * Exposes GET /api/delivery-fee and delegates business logic to DeliveryFeeService.
+ */
 @RestController
 @Tag(name = "Delivery Fee", description = "Calculate courier delivery fees")
 @RequiredArgsConstructor
@@ -25,6 +29,18 @@ import java.util.Map;
 public class DeliveryFeeController {
     private final DeliveryFeeService deliveryFeeService;
 
+    /**
+     * Calculates delivery fee for a given city and vehicle type
+     * optionally based on weather conditions at a specific point in time.
+     *
+     * @param city
+     * @param vehicleType
+     * @param dateTime
+     *
+     * @return 200 with a DeliveryFeeResponse on success,
+     *         or 400 with error message if input is invalid
+     *         or the vehicle is forbidden under current weather conditions
+     */
     @Operation(
             summary = "Calculate delivery fee",
             description = "Returns the total delivery fee based on city, " +

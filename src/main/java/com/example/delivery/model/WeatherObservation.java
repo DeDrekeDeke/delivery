@@ -7,6 +7,9 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/**
+ * JPA entity representing a single weather observation record.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
